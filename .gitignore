@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.dist/
+build/
+dist/
+.venv/
+.venv-*/
+venv/
+
+# Test and tooling output
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Generated market data remains local unless explicitly selected for sharing
+data/test/*.csv
+data/test/*.json
+
+# MLP snapshots, fitted models and generated metrics are local artifacts
+data/mlp/

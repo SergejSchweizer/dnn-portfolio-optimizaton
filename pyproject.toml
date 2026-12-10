@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "etf-test-sample"
+version = "0.1.0"
+description = "Download and validate adjusted closing prices for the ETF test sample"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "exchange_calendars>=4.5,<5",
+  "pandas>=2.2,<4",
+  "scikit-learn>=1.5,<2",
+  "joblib>=1.4,<2",
+  "yfinance>=0.2.50,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+notebook = ["ipykernel>=6.29,<7", "nbconvert>=7,<9", "matplotlib>=3.9,<4", "statsmodels>=0.14,<1"]
+
+[project.scripts]
+etf-prices = "etf_prices.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/etf_prices"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
