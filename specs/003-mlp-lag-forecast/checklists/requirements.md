@@ -31,5 +31,5 @@
 
 ## Notes
 
-- MLP and backward feature selection are explicit user requirements.
+- MLP and the latest user-requested SFFS lag selection are explicit requirements; the 30-lag SFFS method supersedes the earlier backward-selection request.
 - Before-2018 training history and non-blind test-period limitations must be addressed in planning.

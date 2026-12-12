@@ -1,15 +1,12 @@
-import json
 import hashlib
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import nbformat
 import numpy as np
 import pandas as pd
-import pytest
 
 from etf_prices.mlp.config import SYMBOLS
-from etf_prices.notebook_runner import publish_notebook
 from etf_prices.mlp.snapshot import expected_sessions
 
 
@@ -35,9 +32,11 @@ def test_synthetic_end_to_end_saves_models_predictions_metrics_and_provenance(tm
         fit_fn=lambda x, y, config: (ConstantModel(), []), progress=None,
     )
     assert result["status"] == "complete"
-    assert result["selection_fit_count"] == 325 * 5
+    assert result["selection_method"] == "Sequential Forward Floating Selection (SFFS)"
+    assert result["selection_fit_count"] == sum(result["symbols"][symbol]["selection"]["fit_count"] for symbol in SYMBOLS)
     assert result["final_fit_count"] == 5
-    assert result["total_mlp_fit_count"] == 1630
+    assert result["total_mlp_fit_count"] == result["selection_fit_count"] + 5
+    assert all(result["symbols"][symbol]["selection"]["feature_count"] == 30 for symbol in SYMBOLS)
     assert set(predictions.split) == {"train", "test"}
     assert set(predictions.symbol) == set(SYMBOLS)
     assert len(list((result_dir / "models").glob("*.joblib"))) == 5
@@ -48,21 +47,25 @@ def test_synthetic_end_to_end_saves_models_predictions_metrics_and_provenance(tm
     assert (tmp_path / "out/experiment_report.json").read_text().find('"status": "complete"') >= 0
 
 
-def test_notebook_toc_is_linked_and_has_numbered_steps():
-    path = Path(__file__).resolve().parents[1] / "notebooks/etf_mlp.ipynb"
+def test_study_notebook_has_linked_steps_and_delegates_to_render_helpers():
+    path = Path(__file__).resolve().parents[1] / "notebooks/etf_study.ipynb"
     notebook = nbformat.read(path, as_version=4)
     markdown = "\n".join(cell.source for cell in notebook.cells if cell.cell_type == "markdown")
-    assert "Inhaltsverzeichnis" in markdown
-    for step in ("Step 1", "Step 2", "Step 3", "Step 4", "Step 5", "Step 6"):
-        assert step in markdown
-    assert "[Step 1" in markdown and "(#step-1" in markdown
+    assert "**Contents**" in markdown
+    assert "# Step 1 —" in markdown and "# Step 2 —" in markdown
     code = "\n".join(cell.source for cell in notebook.cells if cell.cell_type == "code")
-    assert "path_table" in code and "removed_lag" in code
-    assert "'improves' if mae_better" in code and "zero_MAE" in code
+    assert "paper.render_annual_expanding_results()" in code
+    helpers = Path(__file__).resolve().parents[1].joinpath("src/etf_prices/notebook_sections.py").read_text()
+    assert "load_annual_parallel_oos" in helpers
+    assert "annual_block_predictions.csv" in helpers
+    assert '"Annual OOS RMSE (%)"' in helpers
+    assert "final full-history fit" in helpers
 
 
 def test_failed_notebook_execution_does_not_replace_previous_and_cleans_temp(tmp_path):
-    path = tmp_path / "notebooks/etf_mlp.ipynb"
+    from etf_prices.notebook_runner import publish_notebook
+    import pytest
+    path = tmp_path / "notebooks/etf_study.ipynb"
     path.parent.mkdir(parents=True)
     notebook = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("raise RuntimeError('intentional')")])
     nbformat.write(notebook, path)
@@ -70,4 +73,4 @@ def test_failed_notebook_execution_does_not_replace_previous_and_cleans_temp(tmp
     with pytest.raises(Exception, match="intentional"):
         publish_notebook(path, tmp_path, timeout=60)
     assert path.read_bytes() == before
-    assert not list(path.parent.glob(".etf_mlp.executing.*.ipynb"))
+    assert not list(path.parent.glob(".etf_study.executing.*.ipynb"))

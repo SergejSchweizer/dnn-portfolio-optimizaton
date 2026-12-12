@@ -23,16 +23,24 @@ def test_known_lags_target_dates_and_boundary_exclusions():
     symbol_rows = observations.loc[observations.symbol == "SPY"].sort_values("origin_date")
     first = symbol_rows.iloc[0]
     origin_index = sessions.index(pd.Timestamp(first.origin_date).date())
-    assert origin_index >= 26
+    assert origin_index >= 30
     prices = frame.loc[frame.symbol == "SPY"].sort_values("date").adjusted_close.to_numpy()
-    assert first["lag_1"] == pytest.approx(np.log(prices[origin_index - 1] / prices[origin_index - 2]))
-    assert first["lag_25"] == pytest.approx(np.log(prices[origin_index - 25] / prices[origin_index - 26]))
-    assert first["target"] == pytest.approx(np.log(prices[origin_index + 25] / prices[origin_index]))
+    assert first["lag_1"] == pytest.approx(prices[origin_index] / prices[origin_index - 1] - 1)
+    assert first["lag_25"] == pytest.approx(prices[origin_index] / prices[origin_index - 25] - 1)
+    assert first["lag_30"] == pytest.approx(prices[origin_index] / prices[origin_index - 30] - 1)
+    daily_pct_returns = 100 * (prices[1:] / prices[:-1] - 1)
+    for window in (1, 10, 25, 30):
+        expected_lag = np.prod(1 + daily_pct_returns[origin_index - window:origin_index] / 100) - 1
+        assert first[f"lag_{window}"] == pytest.approx(expected_lag)
+    assert first["target"] == pytest.approx(prices[origin_index + 25] / prices[origin_index] - 1)
+    # The target compounds only the 25 returns after the forecast origin.
+    expected_target = np.prod(1 + daily_pct_returns[origin_index:origin_index + 25] / 100) - 1
+    assert first["target"] == pytest.approx(expected_target)
     assert (pd.Timestamp(first.target_date) - pd.Timestamp(first.origin_date)).days >= 25
     assert first.target_date == pd.Timestamp(sessions[origin_index + 25])
     assert set(observations.split) == {"development", "test"}
     assert "target_overlaps_test_boundary" in set(exclusions.reason)
-    assert (exclusions.reason == "insufficient_lag_history").sum() == 26 * len(SYMBOLS)
+    assert (exclusions.reason == "insufficient_lag_history").sum() == 30 * len(SYMBOLS)
 
 
 def test_missing_trading_session_is_rejected_not_bridged():

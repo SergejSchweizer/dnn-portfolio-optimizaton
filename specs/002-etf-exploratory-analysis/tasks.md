@@ -1,8 +1,9 @@
 ---
 description: "Implementation tasks for the ETF exploratory analysis notebook"
 ---
-
 # Tasks: ETF Exploratory Data Analysis
+
+> **Historical task record:** Completed notebook paths below refer to the original split implementation. The current sole notebook is `notebooks/etf_study.ipynb`; see [quickstart.md](quickstart.md) for current executable instructions.
 
 **Input**: Design documents from `specs/002-etf-exploratory-analysis/`
 
@@ -69,7 +70,7 @@ description: "Implementation tasks for the ETF exploratory analysis notebook"
 - Setup T001 precedes foundational T002–T003. T003 uses the validated data and transform from T002.
 - US1: T004 can be written after the foundation; T005 provides calculations used by T006.
 - US2: T007 and T008 can begin after T002, independently of US1 calculations; T009 uses T008 and must wait for US1's T006 because both modify the same notebook.
-- T010–T013 follow integrated notebook implementation; run T012 only after T006 and T009. Avoid concurrent edits to `notebooks/etf_eda.ipynb`.
+- In the original split-notebook implementation, T010–T013 followed the notebook work; T012 ran after T006 and T009, with edits to the then-existing EDA notebook serialized to avoid conflicts.
 
 ## Parallel Example: User Story 1
 

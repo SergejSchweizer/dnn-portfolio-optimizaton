@@ -1,14 +1,35 @@
 """Expanding development folds purged by actual target dates."""
+import numpy as np
 import pandas as pd
 
 from .config import MIN_TRAIN_OBSERVATIONS, MIN_VALIDATION_OBSERVATIONS, VALIDATION_YEARS
-from .dataset import LAG_COLUMNS
 
 
 def build_folds(observations, years=VALIDATION_YEARS, min_train=MIN_TRAIN_OBSERVATIONS, min_validation=MIN_VALIDATION_OBSERVATIONS):
+    required = {"origin_date", "target_date", "target", "split"}
+    missing = required - set(observations.columns)
+    if missing:
+        raise ValueError(f"Observations missing required columns: {sorted(missing)}")
+    identity = ["symbol", "origin_date"] if "symbol" in observations else ["origin_date"]
+    if observations.duplicated(identity).any():
+        raise ValueError("Observations contain duplicate symbol/origin rows")
     development = observations.loc[observations["split"] == "development"].copy()
     development["origin_date"] = pd.to_datetime(development["origin_date"])
     development["target_date"] = pd.to_datetime(development["target_date"])
+    development["target"] = pd.to_numeric(development["target"], errors="coerce")
+    if development[["origin_date", "target_date", "target"]].isna().any().any():
+        raise ValueError("Development observations contain missing dates or targets")
+    if not development["target_date"].gt(development["origin_date"]).all():
+        raise ValueError("Every forecast target date must follow its origin date")
+    metadata = {"symbol", "origin_date", "target_date", "target", "split", "snapshot_id"}
+    feature_columns = [column for column in development.columns if column not in metadata]
+    if not feature_columns:
+        raise ValueError("Observations must include at least one feature column")
+    for column in feature_columns:
+        values = pd.to_numeric(development[column], errors="coerce")
+        if values.isna().any() or not np.isfinite(values.to_numpy(dtype=float)).all():
+            raise ValueError(f"Feature {column} contains missing or non-finite development values")
+        development[column] = values
     folds = []
     for year in years:
         validation = development.loc[development["origin_date"].dt.year == year].sort_values("origin_date")

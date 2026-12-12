@@ -1,12 +1,10 @@
 """Fresh fold-local feature scaling and deterministic MLP regressors."""
-import warnings
-
-from sklearn.exceptions import ConvergenceWarning
 from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .config import MLPConfig
+from .warning_capture import capture_convergence_warnings
 
 
 def fit_model(features, target, config=None):
@@ -23,7 +21,6 @@ def fit_model(features, target, config=None):
             tol=config.tol,
         )),
     ])
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", ConvergenceWarning)
+    with capture_convergence_warnings() as fit_warnings:
         model.fit(features, target)
-    return model, [f"{item.category.__name__}: {item.message}" for item in caught]
+    return model, fit_warnings

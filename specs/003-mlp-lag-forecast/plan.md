@@ -4,9 +4,12 @@
 
 **Input**: `specs/003-mlp-lag-forecast/spec.md`
 
+> **Historischer Planungsstand:** Dieser Plan beschreibt den ursprünglichen separaten MLP-Notebookpfad. Das finale Ergebnis wurde in `notebooks/etf_study.ipynb` integriert. Für aktuelle ausführbare Anweisungen siehe [quickstart.md](quickstart.md).
+
 ## Summary
 
-Für jeden ETF ein eigenes MLP mit Lags 1–25 täglicher Log-Renditen und Ziel `ln(P[t+25]/P[t])` aufbauen. Eine vollständige Rückwärtselimination wählt Lags anhand dreier expandierender, bereinigter Zeitfenster vor 2018. Anschließend endgültige Modelle auf allen zulässigen Vor-2018-Beobachtungen trainieren und mit Nullrendite-Baseline für 2018–2022 auswerten. Ein gespeichertes Notebook mit Inhaltsverzeichnis und nummerierten Steps dokumentiert Ergebnisse und Grenzen.
+
+Für jeden ETF ein eigenes MLP mit Lags 1–30 täglicher Log-Renditen und Ziel `ln(P[t+25]/P[t])` aufbauen. SFFS wählt Lags anhand dreier expandierender, bereinigter Zeitfenster vor 2018; nach bedingten Ausschlüssen wird vom tatsächlich erreichten Set weiter ausgewählt. Anschließend endgültige Modelle auf allen zulässigen Vor-2018-Beobachtungen trainieren und mit Nullrendite-Baseline für 2018–2022 auswerten. Ein gespeichertes Notebook mit Inhaltsverzeichnis und nummerierten Steps dokumentiert Ergebnisse und Grenzen.
 
 ## Technical Context
 
@@ -22,7 +25,7 @@ Für jeden ETF ein eigenes MLP mit Lags 1–25 täglicher Log-Renditen und Ziel 
 
 **Project Type**: Bestehendes Python-Paket, lokaler Forschungsworkflow und gespeichertes Notebook.
 
-**Performance Goals**: Vollständige Auswahl: 325 Merkmalsmengen × 3 Folds × 5 ETFs = 4.875 Fits plus finale Fits. Kein unbegründetes Abkürzen; Laufzeit vor Ausführung messen und dokumentieren.
+**Performance Goals**: Vollständige SFFS-Auswahl: mindestens 465 eindeutige Merkmalsmengen × 3 Folds × 5 ETFs = 6.975 Auswahl-Fits plus fünf finale Fits. Bedingte Ausschlüsse erhöhen die pfadabhängige Zahl; alle eindeutigen Kandidaten auswerten, Checkpoints schreiben, Laufzeit messen und dokumentieren.
 
 **Constraints**: Kein Testzeitraum für Auswahl oder Training; keine stille Imputation; unveränderte Ziel- und Lag-Definition; Ergebnisberichte mit dokumentierten Fehlern und Testdaten-Exploration.
 
@@ -61,7 +64,7 @@ specs/003-mlp-lag-forecast/
 ```text
 src/etf_prices/          # bestehender Abruf; separate parametrisierte Snapshot-Erweiterung
 src/etf_prices/mlp/      # geplante Datensätze, Folds, Auswahl, Training, Berichte
-notebooks/etf_mlp.ipynb  # geplantes gespeichertes Notebook
+notebooks/etf_study.ipynb  # geplantes gespeichertes Notebook
 tests/                  # geplante gezielte Tests
 data/mlp/               # lokale generierte Daten und Ergebnisse
 pyproject.toml, uv.lock  # zusätzliche Abhängigkeit
@@ -71,4 +74,4 @@ pyproject.toml, uv.lock  # zusätzliche Abhängigkeit
 
 ## Complexity Tracking
 
-Keine Abweichung von der Verfassung. Die vollständige Rückwärtselimination ist durch die Anforderung begründet; die hohe Anzahl Fits wird nicht durch Testdatennutzung oder Auswahlverkürzung reduziert.
+Keine Abweichung von der Verfassung. Die vollständige SFFS-Suche über 30 Lags ist durch die jüngste Nutzeranweisung festgelegt; die hohe Anzahl Fits wird nicht durch Testdatennutzung oder Auswahlverkürzung reduziert.

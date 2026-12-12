@@ -1,4 +1,4 @@
-# Research: MLP und Rückwärtsauswahl
+# Research: MLP und SFFS-Lag-Auswahl
 
 ## Daten und konsistente Preise
 
@@ -24,13 +24,13 @@
 
 **Alternativen**: Pro Kandidat Testmetriken zur Wahl heranziehen oder Skalierung vor der Aufteilung fitten erzeugt Leakage. Eine umfassende Hyperparametersuche ist nicht angefordert.
 
-## Rückwärtselimination und Kosten
+## Sequential Forward Floating Selection und Kosten
 
-**Entscheidung**: Volles 25er Set bewerten, anschließend bei jedem Schritt jede mögliche Einzelentfernung über dieselben drei Folds bewerten und die Menge mit dem niedrigsten über alle Validierungsbeobachtungen gepoolten MSE wählen. Bei identischen MSE innerhalb einer expliziten Toleranz von `1e-12` wird der kleinste entfernte Lag bevorzugt; finale Mengen-Gleichstände bevorzugen weniger Lags, dann lexikografisch aufsteigende Lag-Listen. Bis zu einem verbleibenden Lag fortsetzen; finale Menge unter allen 25 besuchten Größen einschließlich Vollmenge wählen. Alle 325 evaluierten Mengen pro ETF und Fold-Metriken speichern.
+**Entscheidung**: Je ETF die 30 Kandidaten-Lags 1–30 mit Sequential Forward Floating Selection (SFFS) durchsuchen. Aus der aktuell erreichten Menge jeweils die Hinzufügung mit dem niedrigsten über Validierungsbeobachtungen gepoolten MSE übernehmen. Danach mögliche bedingte Einzelfeature-Ausschlüsse prüfen und einen Ausschluss nur annehmen, wenn die resultierende Menge das bisherige beste Ergebnis ihrer Kardinalität um mehr als `1e-12` verbessert. Nach angenommenen Ausschlüssen wird der nächste Vorwärtsschritt von der tatsächlich erreichten Menge fortgesetzt. Jede eindeutige Teilmenge höchstens einmal evaluieren; Kandidaten, Fold-Metriken und vollständigen Pfad sichern. Bei Gleichständen innerhalb der Toleranz die lexikografisch kleinste sortierte Lag-Liste wählen. Finale Wahl unter den besten besuchten Mengen jeder Kardinalität: niedrigster gepoolter MSE, innerhalb der Toleranz weniger Lags und danach lexikografisch kleinste Liste.
 
-**Begründung**: Gepoolter MSE gewichtet jede Validierungsbeobachtung gleich; explizite Regeln ermöglichen Wiederholung. 325 × 3 × 5 = 4.875 MLP-Fits plus fünf finale Fits; ausreichend Zeit und Ressourcen vorsehen.
+**Begründung**: Gepoolter MSE gewichtet jede Validierungsbeobachtung gleich; explizite Schwellen und Tie-Breaker ermöglichen Wiederholung. Bei 30 Merkmalen benötigt die reine Vorwärtskette mindestens `30×31/2 = 465` eindeutige Mengen je ETF und drei Fold-Fits pro Menge (mindestens 6.975 Auswahl-Fits über fünf ETFs); bedingte Ausschlüsse erhöhen die pfadabhängige Zahl. Checkpoints nach jeweils 25 neuen Teilmengen sowie nach ETF-Fertigstellung erlauben überprüfbare Wiederaufnahme.
 
-**Alternativen**: Vorzeitiges Beenden oder begrenzte Kandidatensuche ist schneller, erfüllt aber die festgelegte vollständige Rückwärtsauswahl nicht.
+**Alternativen**: Eine reine Vorwärtsauswahl übersieht mögliche rückwirkende Bereinigungen ausgewählter Mengen; Rückwärtselimination startet nicht beim nun festgelegten Kandidatenumfang und Auswahlverfahren.
 
 ## Ergebnissicherung
 

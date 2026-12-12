@@ -4,7 +4,10 @@
 
 **Input**: `specs/002-etf-exploratory-analysis/spec.md`
 
+> **Historical planning record:** This plan predates the notebook consolidation. The sole current deliverable is `notebooks/etf_study.ipynb`; `notebooks/etf_eda.ipynb` below records the original implementation target. Follow [quickstart.md](quickstart.md) for current execution instructions.
+
 ## Summary
+
 
 Create a concise, executed Jupyter notebook with saved tables, figures and interpretations for adjusted prices and daily log returns of five ETFs. Show individual and joint distributions, correlation and covariance for both representations, time dynamics, descriptive seasonality and log-return ADF tests. The 2018–2022 data is a designated test sample: its exploration is descriptive and cannot justify choosing a future model's input representation without leaking holdout information.
 

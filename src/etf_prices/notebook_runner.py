@@ -1,4 +1,4 @@
-"""Execute the EDA notebook safely and publish only a clean successful run."""
+"""Execute the integrated study notebook safely and publish only a clean successful run."""
 import argparse
 import json
 import os
@@ -11,7 +11,7 @@ from nbconvert.preprocessors import ExecutePreprocessor
 
 from .eda_data import resolve_project_root
 
-TEMP_PREFIX = ".etf_eda.executing."
+TEMP_PREFIX = ".etf_study.executing."
 
 
 def _cleanup_stale(notebook_dir, temp_prefix=TEMP_PREFIX):
@@ -100,7 +100,7 @@ def publish_notebook(notebook_path, repo_root=None, timeout=600):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Safely execute and publish a notebook")
-    parser.add_argument("--notebook", default="notebooks/etf_eda.ipynb", help="Notebook path relative to the project root")
+    parser.add_argument("--notebook", default="notebooks/etf_study.ipynb", help="Notebook path relative to the project root")
     parser.add_argument("--timeout", type=int, default=600, help="Per-cell execution timeout in seconds")
     args = parser.parse_args(argv)
     root = resolve_project_root(Path(__file__).resolve().parents[2])
